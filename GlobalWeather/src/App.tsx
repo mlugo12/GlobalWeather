@@ -1,10 +1,12 @@
+import { fetchWeatherApi } from 'openmeteo';
 import { HeaderDropdown } from './components/dropdown';
 import { ForecastDropdown } from './components/forecastDropdown';
 
 
+
 const options = [
-  'Metric',
-  'Imperial'
+  'Switch to Imperial',
+  'Switch to Metric'
 ];
 
 const daysOfWeek = [
@@ -16,6 +18,16 @@ const daysOfWeek = [
   'Friday',
   'Saturday'
 ];
+
+
+
+
+
+
+
+
+
+
 
 
 function App() {
@@ -36,13 +48,14 @@ function App() {
       </header>
 
       <main>
+        
         <div className="searchContainer">
           <h1>How's the sky looking today?</h1>
           <input type="text" className="searchBox" id="search" placeholder="Search for a place..." />
           <button type="submit" className="searchButton">Search</button>
         </div>
 
-        <div className="currentWeatherContent">
+        <div className="leftForecastColumn">
           <div className="currentWeather">
             <div className="currentWeatherLocation">
               <div className="currentWeatherCity">New York</div>
@@ -53,28 +66,29 @@ function App() {
               <span className="currentWeatherTemperatureValue">25°</span>
             </div>
           </div>
-
-
-          <div className="currentWeatherConditions">
-            <div className="currentWeatherCondition">
-              <p className="currentWeatherConditionDescription">Feels Like</p>
-              <p id="feelsLike" className="currentWeatherConditionValue">27°</p>
+          
+          <section className="CurrentWeatherConditions">
+            <div className="currentWeatherConditions">
+              <div className="currentWeatherCondition">
+                <p className="currentWeatherConditionDescription">Feels Like</p>
+                <p id="feelsLike" className="currentWeatherConditionValue">27°</p>
+              </div>
+              <div className="currentWeatherCondition">
+                <p className="currentWeatherConditionDescription">Humidity</p>
+                <p id="humidity" className="currentWeatherConditionValue">27°</p>
+              </div>
+              <div className="currentWeatherCondition">
+                <p className="currentWeatherConditionDescription">Wind</p>
+                <p id="wind" className="currentWeatherConditionValue">27°</p>
+              </div>
+              <div className="currentWeatherCondition">
+                <p className="currentWeatherConditionDescription">Precipitation</p>
+                <p id="precipitation" className="currentWeatherConditionValue">27°</p>
+              </div>
             </div>
-            <div className="currentWeatherCondition">
-              <p className="currentWeatherConditionDescription">Humidity</p>
-              <p id="humidity" className="currentWeatherConditionValue">27°</p>
-            </div>
-            <div className="currentWeatherCondition">
-              <p className="currentWeatherConditionDescription">Wind</p>
-              <p id="wind" className="currentWeatherConditionValue">27°</p>
-            </div>
-            <div className="currentWeatherCondition">
-              <p className="currentWeatherConditionDescription">Precipitation</p>
-              <p id="precipitation" className="currentWeatherConditionValue">27°</p>
-            </div>
-          </div>
-
-          <section className='Daily Forecast'>
+          </section>
+          
+          <section className="DailyForecast">
             <h2>Daily Forecast</h2>
 
             <div className="forecastContainer">
@@ -136,46 +150,49 @@ function App() {
               </div>
             </div>
           </section>
-          <div className="hourlyForecastContainer">
-            <div className="hourlyForecastHeader">
-              <h2 className="hourlyForecastTitle">Hourly Forecast</h2>
-              <ForecastDropdown
-                label="Select Day"
-                options={daysOfWeek}
-                onSelect={(option) => console.log(option)}
-              />
+        </div>
 
-            </div>
 
-            <div className="hourlyForecastItem">
-              <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
-              <p className="hourlyForecastTime">12 PM</p>
-              <p className="hourlyForecastTemperature">25°</p>
-            </div>
-            <div className="hourlyForecastItem">
-              <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
-              <p className="hourlyForecastTime">1 PM</p>
-              <p className="hourlyForecastTemperature">26°</p>
-            </div>
-            <div className="hourlyForecastItem">
-              <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
-              <p className="hourlyForecastTime">2 PM</p>
-              <p className="hourlyForecastTemperature">27°</p>
-            </div>
-            <div className="hourlyForecastItem">
-              <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
-              <p className="hourlyForecastTime">3 PM</p>
-              <p className="hourlyForecastTemperature">28°</p>
-            </div>
-            <div className="hourlyForecastItem">
-              <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
-              <p className="hourlyForecastTime">4 PM</p>
-              <p className="hourlyForecastTemperature">29°</p>
-            </div>
+        <div className="hourlyForecastContainer">
+          <div className="hourlyForecastHeader">
+            <h2 className="hourlyForecastTitle">Hourly Forecast</h2>
+            <ForecastDropdown
+              label="Select Day"
+              options={daysOfWeek}
+              onSelect={(option) => console.log(option)}
+            />
+
           </div>
 
-
+          <div className="hourlyForecastItem">
+            <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
+            <p className="hourlyForecastTime">12 PM</p>
+            <p className="hourlyForecastTemperature">25°</p>
+          </div>
+          <div className="hourlyForecastItem">
+            <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
+            <p className="hourlyForecastTime">1 PM</p>
+            <p className="hourlyForecastTemperature">26°</p>
+          </div>
+          <div className="hourlyForecastItem">
+            <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
+            <p className="hourlyForecastTime">2 PM</p>
+            <p className="hourlyForecastTemperature">27°</p>
+          </div>
+          <div className="hourlyForecastItem">
+            <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
+            <p className="hourlyForecastTime">3 PM</p>
+            <p className="hourlyForecastTemperature">28°</p>
+          </div>
+          <div className="hourlyForecastItem">
+            <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
+            <p className="hourlyForecastTime">4 PM</p>
+            <p className="hourlyForecastTemperature">29°</p>
+          </div>
         </div>
+
+
+      
   
 
 
