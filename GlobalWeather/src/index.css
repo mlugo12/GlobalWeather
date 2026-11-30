@@ -29,101 +29,131 @@
   background: var(--c-neutral-900);
 }
 
+h3 {
+  font-family: 'Bricolage Grotesque';
+  font-weight: 700;
+  text-align: center;
+}
+
+h1{
+  font-family: 'Bricolage Grotesque';
+  font-weight: 700;
+  font-size: 24px;
+  text-align: center;
+}
+
+h2{
+  font-family: 'Bricolage Grotesque';
+  font-weight: 700;
+  font-size: 20px;
+}
+
+
 header{
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 16px;
-}
 
-.dropdown {
-  position: relative;
-  display: inline-block;
-  font-family: 'DM Sans';
-}
+  .dropdown {
+    position: relative;
+    display: inline-block;
+    font-family: 'DM Sans';
 
-.dropdown-button {
-  background-image: url('assets/icon-units.svg');
-  background-repeat: no-repeat;
-  background-position: left 12px center;
-  background-color: var(--c-neutral-800);
-  color: var(--c-neutral-0);
-  padding: 16px 30px;
-  font-family: 'DM Sans';
-  font-size: 16px;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-}
+    .dropdown-button {
+      background-image: url('assets/icon-units.svg');
+      background-repeat: no-repeat;
+      background-position: left 12px center;
+      background-color: var(--c-neutral-800);
+      color: var(--c-neutral-0);
+      padding: 16px 30px;
+      font-family: 'DM Sans';
+      font-size: 16px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
 
-.dropdown-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  min-width: 160px;
-  background-color: var(--c-neutral-800);
-  border-radius: 6px;
-  padding: 8px;
-  margin: 0;
-  list-style: none;
-}
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      right: 0;
+      min-width: 160px;
+      background-color: var(--c-neutral-800);
+      border-radius: 6px;
+      padding: 8px;
+      margin: 0;
+      list-style: none;
+    }
 
-.dropdown-option {
-  width: 100%;
-  color: var(--c-neutral-0);
-  padding: 12px 16px;
-  display: block;
-  border: none;
-  background: transparent;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-}
+    .dropdown-option {
+      width: 100%;
+      color: var(--c-neutral-0);
+      padding: 12px 16px;
+      display: block;
+      border: none;
+      background: transparent;
+      font: inherit;
+      text-align: left;
+      cursor: pointer;
+    }
 
-.dropdown-option:hover {
-  background-color: var(--c-neutral-700);
+    .dropdown-option:hover {
+      background-color: var(--c-neutral-700);
+    }
+  } 
 }
 
 /* This adjusted the whole margin I think*/
 
 main {
   font-family: 'DM Sans';
-  padding: 16px;
+  display:grid;
+
+  @media (width >= calc(1000 / 16 * 1rem)) {
+    grid-template-columns: repeat (3, 1fr);
+    grid-template-areas: 
+      "hero hero hero"
+      "current current hourly"
+      "daily daily hourly";
+  }
 }
 
 .searchContainer {
+  grid-area: hero;
   display: flex;
   align-items: center;
   flex-direction: row;
   justify-content: center;
   gap: 8px;
+
+  .searchBox {
+    background-image: url('assets/icon-search.svg');
+    background-repeat: no-repeat;
+    background-position: left 12px center;
+    padding: 8px 40px;
+    font-size: 16px;
+    border:none;
+    border-radius: 4px;
+    background-color: var(--c-neutral-600);
+  }
+
+  .searchButton {
+    padding: 8px 16px;
+    font-size: 16px;
+    border: none;
+    border-radius: 4px;
+    background-color: var(--c-blue-500);
+    color: var(--c-neutral-0);
+    cursor: pointer;
+  }
 }
 
-.searchBox {
-  background-image: url('assets/icon-search.svg');
-  background-repeat: no-repeat;
-  background-position: left 12px center;
-  padding: 8px 40px;
-  font-size: 16px;
-  border:none;
-  border-radius: 4px;
-  background-color: var(--c-neutral-600);
-}
-
-.searchButton {
-  padding: 8px 16px;
-  font-size: 16px;
-  border: none;
-  border-radius: 4px;
-  background-color: var(--c-blue-500);
-  color: var(--c-neutral-0);
-  cursor: pointer;
-}
 
 .currentWeatherContent {
   margin-top: 32px;
-
   .currentWeather {
+    grid-area: current;
     display:flex;
     flex-direction: column;
     background-image: url('assets/bg-today-small.svg');
@@ -133,6 +163,7 @@ main {
     padding: 40px 24px;
     border-radius: 20px;
     gap: 16px;
+    margin-bottom: 20px;
     
     @media (width >= 768px) {
       flex-direction: row;
@@ -175,57 +206,164 @@ main {
       font-style: italic;  
       align-items: center;
     }
+
+    
   }
   
+  .currentWeatherConditions{
+    display:grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+
+    @media (width >= 768px) {
+      grid-template-columns: repeat(4, 1fr);
+    }
+  }
 
   .currentWeatherCondition{
-
+    background-color: var(--c-neutral-800);
+    border: 1px solid var(--c-neutral-700);
+    border-radius: 12px;
+    padding: 20px;
   }
 
+  .currentWeatherConditionDescription{
+    font-size: 18px;
+    color: var(--c-neutral-200);
+    margin-block-end: 24px;
+  }
   .currentWeatherConditionValue{
+    font-size: 32px;
+    color: var(--c-neutral-0);
+    font-weight: 300;
+  }
+}
+
+.forecastContainer{
+  grid-area: daily;
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+
+    @media (width >= 768px) {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .forecastItem{
+    background-color: var(--c-neutral-800);
+    border: 1px solid var(--c-neutral-700);
+    border-radius: 12px;
+    padding: 16px 10px;
+    align-items: center;
+    text-align: center;
 
   }
 
+  .forecastIcon{
+    width: 60px;
+    height: auto;
+  }
+
+  .forecastDay{
+    font-size: 18px;
+
+  }
+  .forecastTemperatures{
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .forecastTemperatureHigh{
+    font-size: 16px;
+
+  }
+  .forecastTemperatureLow{
+    font-size: 16px;
+    color: var(--c-neutral-200);
+  }
 
 }
 
-.hourlyForecast {
+
+.hourlyForecastContainer {
+  grid-area: hourly;
   background-color: var(--c-neutral-800);
   margin-top: 32px;
-  display: flex;
   overflow-x: auto;
+  padding: 16px;
+  border-radius: 20px;
+  display: grid;
   gap: 16px;
+  margin-block-end: 16px;
 
-  .hourlyForecaseHeader{
-    font-family: 'Bricolage Grotesque';
+  .hourlyForecastHeader{
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .hourlyForecastTitle{
+    font-family: 'DM Sans';
     font-weight: 700;
-    text-align: center;
+  }
+
+  .hourlyForecastDropdown{
+    position: relative;
+    display: inline-block;
+    font-family: 'DM Sans';
   }
 
   .hourlyForcastDropdownButton{
-  }
-  
-  .hourlyForecastList{
+  background-repeat: no-repeat;
+  background-position: left 12px center;
+  background-color: var(--c-neutral-700);
+  color: var(--c-neutral-0);
+  padding: 16px 30px;
+  font-family: 'DM Sans';
+  font-size: 16px;
+  border-radius: 20px;
+  cursor: pointer;
   }
 
-  .hourlyForcastHours{
+  .hourlyForcastDropdownMenu{
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 160px;
+    background-color: var(--c-neutral-800);
+    border-radius: 6px;
+    padding: 8px;
+    margin: 0;
+    list-style: none;
+  }
+  
+  .hourlyForecastItem{
+    background-color: var(--c-neutral-700);
+    border-radius: 8px;
+    border: 1px solid var(--c-neutral-600);
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 8px;
+    padding: 10px 16px 12px;
+    align-items: center;
+  }
+
+  .hourlyForecastTime{
+    font-size: 16px;
 
   }
 
   .hourlyForecastIcon{
-
+    width: 40px;
+    height: auto;
   }
 
   .hourlyForecastTemperature{
-
+    justify-self: end;
+    padding-right: 16px;
   }
 }
 
-h1, h2, h3 {
-  font-family: 'Bricolage Grotesque';
-  font-weight: 700;
-  text-align: center;
-}
 
 footer {
   text-align: center;

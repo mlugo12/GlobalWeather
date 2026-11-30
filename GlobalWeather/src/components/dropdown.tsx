@@ -6,7 +6,7 @@ interface DropdownProps {
   onSelect: (option: string) => void;
 }
 
-export function CustomDropdown({ label, options, onSelect }: DropdownProps) {
+export function HeaderDropdown({ label, options, onSelect }: DropdownProps) {
   const [isOpen, setIsOpen] = useState<boolean>(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
