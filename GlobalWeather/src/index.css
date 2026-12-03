@@ -156,6 +156,7 @@ main {
   }
 
   .searchBox {
+    color: var(--c-neutral-0);
     width: 100%;
     background-image: url('assets/icon-search.svg');
     background-repeat: no-repeat;
@@ -170,6 +171,7 @@ main {
   .searchBox::placeholder,
   textarea::placeholder{
     color: #d5d4d9;
+    opacity: 1;
   }
   .searchButton {
     width: 100%;

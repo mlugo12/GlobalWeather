@@ -1,7 +1,7 @@
-import { fetchWeatherApi } from 'openmeteo';
 import { HeaderDropdown } from './components/dropdown';
 import { ForecastDropdown } from './components/forecastDropdown';
-
+import {getWeatherData} from './components/weatherApi';
+import { useState } from 'react';
 
 
 const options = [
@@ -18,19 +18,45 @@ const daysOfWeek = [
   'Friday',
   'Saturday'
 ];
-
-
-
-
-
-
-
-
-
+const searchUrl = "https://geocoding-api.open-meteo.com/v1/search";
 
 
 
 function App() {
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [weatherData, setWeatherData] = useState<Awaited<ReturnType<typeof getWeatherData>> | null>(null);
+
+
+  const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
+    setSearchQuery(event.target.value);
+  };
+
+  const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
+    event.preventDefault();
+    const url = new URL(searchUrl);
+    url.searchParams.set("name", searchQuery);
+    url.searchParams.set("count", "10");
+    url.searchParams.set("language", "en");
+    url.searchParams.set("format", "json");
+
+    const reponses = await fetch(url);
+    const data = await reponses.json();
+    const location = data.results[0];
+    if (!location) {
+      console.log("No matching location found.");
+      return;
+    }
+    const weather = await getWeatherData(location.latitude, location.longitude);
+    setWeatherData(weather);
+    console.log(data.results[0]);
+    console.log(`Latitude: ${data.results[0].latitude}, Longitude: ${data.results[0].longitude}`);
+
+    
+
+
+
+  };
 
   return (
     <>
@@ -51,8 +77,15 @@ function App() {
         
         <div className="searchContainer">
           <h1>How's the sky looking today?</h1>
-          <input type="text" className="searchBox" id="search" placeholder="Search for a place..." />
-          <button type="submit" className="searchButton">Search</button>
+          <input 
+          type="text" 
+          className="searchBox" 
+          id="search" 
+          placeholder="Search for a place..." 
+          value={searchQuery}
+          onChange={handleSearch}
+          />
+          <button type="submit" className="searchButton" onClick={handleSubmit}>Search</button>
         </div>
 
         <div className="leftForecastColumn">
@@ -63,7 +96,7 @@ function App() {
             </div>
             <div className="currentWeatherTemperature">
               <img src="/src/assets/icon-sunny.webp" alt="Sunny" className="currentWeatherIcon" />
-              <span className="currentWeatherTemperatureValue">25°</span>
+              <span className="currentWeatherTemperatureValue">{weatherData?.current.temperature_2m ?? 'N/A'}°</span>
             </div>
           </div>
           
