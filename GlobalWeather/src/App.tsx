@@ -1,7 +1,7 @@
 import { HeaderDropdown } from './components/dropdown';
 import { ForecastDropdown } from './components/forecastDropdown';
 import {getWeatherData} from './components/weatherApi';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 
 
 const options = [
@@ -20,43 +20,80 @@ const daysOfWeek = [
 ];
 const searchUrl = "https://geocoding-api.open-meteo.com/v1/search";
 
+type searchResult = {
+  name: string;
+  admin1: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+};
 
+type searchList = {
+  results?: searchResult[];
+}
 
 function App() {
 
   const [searchQuery, setSearchQuery] = useState('');
   const [weatherData, setWeatherData] = useState<Awaited<ReturnType<typeof getWeatherData>> | null>(null);
-
+  const [locations, setLocations] = useState<searchResult[]>([]);
+  const [selectedLocation, setSelectedLocation] = useState<searchResult | null>(null);
 
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
-    setSearchQuery(event.target.value);
+    setSearchQuery(event.currentTarget.value);
+    setSelectedLocation(null);
   };
 
   const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
-    const url = new URL(searchUrl);
-    url.searchParams.set("name", searchQuery);
-    url.searchParams.set("count", "10");
-    url.searchParams.set("language", "en");
-    url.searchParams.set("format", "json");
 
-    const reponses = await fetch(url);
-    const data = await reponses.json();
-    const location = data.results[0];
+    const location = selectedLocation ?? locations[0];
     if (!location) {
       console.log("No matching location found.");
       return;
     }
     const weather = await getWeatherData(location.latitude, location.longitude);
     setWeatherData(weather);
-    console.log(data.results[0]);
-    console.log(`Latitude: ${data.results[0].latitude}, Longitude: ${data.results[0].longitude}`);
-
-    
-
-
-
   };
+
+  useEffect(() => {
+    const query = searchQuery.trim();
+
+    if (selectedLocation) return;
+
+    if (!query) {
+      setLocations([]);
+      return;
+    }
+
+    const controller = new AbortController();
+    const timer = window.setTimeout(async () => {
+      try {
+        const url = new URL(searchUrl);
+        url.searchParams.set('name', query);
+        url.searchParams.set('count', '10');
+        url.searchParams.set('language', 'en');
+        url.searchParams.set('format', 'json');
+
+        const response = await fetch(url, { signal: controller.signal });
+        if (!response.ok) throw new Error(`Search failed: ${response.status}`);
+
+        const data: searchList = await response.json();
+        const results = data.results ?? [];
+
+        setLocations(results);
+      } catch (error) {
+        if (error instanceof DOMException && error.name === 'AbortError') return;
+        console.error('Location search failed:', error);
+      }
+    }, 300); // Wait 300ms after the last keystroke
+
+    return () => {
+      window.clearTimeout(timer);
+      controller.abort();
+    };
+  }, [searchQuery, selectedLocation]);
+
 
   return (
     <>
@@ -77,6 +114,8 @@ function App() {
         
         <div className="searchContainer">
           <h1>How's the sky looking today?</h1>
+
+          <div className="searchField">
           <input 
           type="text" 
           className="searchBox" 
@@ -86,13 +125,41 @@ function App() {
           onChange={handleSearch}
           />
           <button type="submit" className="searchButton" onClick={handleSubmit}>Search</button>
+
+          {!selectedLocation && locations.length > 0 && (
+            <ul className="locationResults">
+              {locations.map((location) => (
+                <li key={`${location.latitude}-${location.longitude}`}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery(`${location.name}, ${location.admin1}, ${location.country}`);
+                      setSelectedLocation(location);
+                    }}
+                  >
+                    {location.name}, {location.admin1}, {location.country}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+
+          </div>
+          
         </div>
 
         <div className="leftForecastColumn">
           <div className="currentWeather">
             <div className="currentWeatherLocation">
-              <div className="currentWeatherCity">New York</div>
-              <div className="currentWeatherDate">Monday, 12 June 2026</div>
+              <div className="currentWeatherCity">{selectedLocation ? `${selectedLocation.name}, ${selectedLocation.country}` : 'Search for a place...'}</div>
+              <div className="currentWeatherDate">
+                {weatherData?.current.time.toLocaleDateString('en-US', {
+                  weekday: 'long',
+                  month: 'long',
+                  day: 'numeric',
+                  year: 'numeric',
+                }) ?? ''}
+              </div>
             </div>
             <div className="currentWeatherTemperature">
               <img src="/src/assets/icon-sunny.webp" alt="Sunny" className="currentWeatherIcon" />

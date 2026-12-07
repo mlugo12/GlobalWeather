@@ -155,6 +155,12 @@ main {
     flex-basis: 100%;
   }
 
+  .searchField {
+    position: relative;
+    display: flex;
+    gap: 8px;
+  }
+
   .searchBox {
     color: var(--c-neutral-0);
     width: 100%;
@@ -184,11 +190,44 @@ main {
     cursor: pointer;
   }
 
+  .locationResults {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0;
+    right: 0;
+    z-index: 10;
+    margin: 0;
+    padding: 8px;
+    list-style: none;
+    border-radius: 8px;
+    background-color: var(--c-neutral-600);
+    color: var(--c-neutral-0);
+    text-align: left;
+  }
+
+  .locationResults button {
+    width: 100%;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .locationResults button:hover,
+  .locationResults button:focus-visible {
+    background-color: var(--c-neutral-700);
+    outline: none;
+  }
+
   @media (width >= 768px) {
     flex-direction: row;
     flex-wrap: wrap;
 
-    .searchBox {
+    .searchField {
       width: min(480px, 60%);
     }
 
