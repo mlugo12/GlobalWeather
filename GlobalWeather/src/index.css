@@ -162,6 +162,7 @@ main {
   }
 
   .searchBox {
+    font-family: 'DM Sans';
     color: var(--c-neutral-0);
     width: 100%;
     background-image: url('assets/icon-search.svg');
@@ -176,6 +177,7 @@ main {
 
   .searchBox::placeholder,
   textarea::placeholder{
+    font-family: 'DM Sans';
     color: #d5d4d9;
     opacity: 1;
   }

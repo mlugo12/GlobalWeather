@@ -3,7 +3,6 @@ import { ForecastDropdown } from './components/forecastDropdown';
 import {getWeatherData} from './components/weatherApi';
 import { useEffect, useState } from 'react';
 
-
 const options = [
   'Switch to Imperial',
   'Switch to Metric'
@@ -32,12 +31,19 @@ type searchList = {
   results?: searchResult[];
 }
 
-function App() {
+const defaultLocation: searchResult = {
+  name: 'New York',
+  admin1: 'New York',
+  country: 'United States',
+  latitude: 40.7128,
+  longitude: -74.0060,
+};
 
+function App() {
   const [searchQuery, setSearchQuery] = useState('');
   const [weatherData, setWeatherData] = useState<Awaited<ReturnType<typeof getWeatherData>> | null>(null);
-  const [locations, setLocations] = useState<searchResult[]>([]);
-  const [selectedLocation, setSelectedLocation] = useState<searchResult | null>(null);
+  const [searchLocations, setSearchLocations] = useState<searchResult[]>([]);
+  const [selectedLocation, setSelectedLocation] = useState<searchResult | null>(defaultLocation);
 
   const handleSearch = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSearchQuery(event.currentTarget.value);
@@ -47,7 +53,7 @@ function App() {
   const handleSubmit = async (event: React.MouseEvent<HTMLButtonElement>) => {
     event.preventDefault();
 
-    const location = selectedLocation ?? locations[0];
+    const location = selectedLocation ?? searchLocations[0];
     if (!location) {
       console.log("No matching location found.");
       return;
@@ -57,12 +63,23 @@ function App() {
   };
 
   useEffect(() => {
+  if (!selectedLocation) return;
+
+  getWeatherData(
+    selectedLocation.latitude,
+    selectedLocation.longitude,
+  ).then(setWeatherData);
+  }, [selectedLocation]);
+
+  useEffect(() => {
     const query = searchQuery.trim();
+
+    
 
     if (selectedLocation) return;
 
     if (!query) {
-      setLocations([]);
+      setSearchLocations([]);
       return;
     }
 
@@ -81,7 +98,7 @@ function App() {
         const data: searchList = await response.json();
         const results = data.results ?? [];
 
-        setLocations(results);
+        setSearchLocations(results);
       } catch (error) {
         if (error instanceof DOMException && error.name === 'AbortError') return;
         console.error('Location search failed:', error);
@@ -126,9 +143,9 @@ function App() {
           />
           <button type="submit" className="searchButton" onClick={handleSubmit}>Search</button>
 
-          {!selectedLocation && locations.length > 0 && (
+          {!selectedLocation && searchLocations.length > 0 && (
             <ul className="locationResults">
-              {locations.map((location) => (
+              {searchLocations.map((location) => (
                 <li key={`${location.latitude}-${location.longitude}`}>
                   <button
                     type="button"
@@ -151,7 +168,7 @@ function App() {
         <div className="leftForecastColumn">
           <div className="currentWeather">
             <div className="currentWeatherLocation">
-              <div className="currentWeatherCity">{selectedLocation ? `${selectedLocation.name}, ${selectedLocation.country}` : 'Search for a place...'}</div>
+              <div className="currentWeatherCity">{selectedLocation ? `${selectedLocation.name}, ${selectedLocation.country}` : ''}</div>
               <div className="currentWeatherDate">
                 {weatherData?.current.time.toLocaleDateString('en-US', {
                   weekday: 'long',
@@ -171,19 +188,19 @@ function App() {
             <div className="currentWeatherConditions">
               <div className="currentWeatherCondition">
                 <p className="currentWeatherConditionDescription">Feels Like</p>
-                <p id="feelsLike" className="currentWeatherConditionValue">27°</p>
+                <p id="feelsLike" className="currentWeatherConditionValue">{weatherData?.current.apparent_temperature}°</p>
               </div>
               <div className="currentWeatherCondition">
                 <p className="currentWeatherConditionDescription">Humidity</p>
-                <p id="humidity" className="currentWeatherConditionValue">27°</p>
+                <p id="humidity" className="currentWeatherConditionValue">{weatherData?.current.relative_humidity_2m}%</p>
               </div>
               <div className="currentWeatherCondition">
                 <p className="currentWeatherConditionDescription">Wind</p>
-                <p id="wind" className="currentWeatherConditionValue">27°</p>
+                <p id="wind" className="currentWeatherConditionValue">{weatherData?.current.wind_speed_10m} mph</p>
               </div>
               <div className="currentWeatherCondition">
                 <p className="currentWeatherConditionDescription">Precipitation</p>
-                <p id="precipitation" className="currentWeatherConditionValue">27°</p>
+                <p id="precipitation" className="currentWeatherConditionValue">{weatherData?.current.precipitation} mm</p>
               </div>
             </div>
           </section>
