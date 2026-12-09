@@ -390,12 +390,21 @@ main {
   display: grid;
   gap: 16px;
   margin-block-end: 16px;
+  max-height: 800px;
+  overflow-y: auto;
+
+  &::-webkit-scrollbar {
+  display: none; /* Chrome, Safari, newer Edge */
+  }
+
+
 
   .hourlyForecastHeader{
     display: flex;
     justify-content: space-between;
     align-items: center;
   }
+
   .hourlyForecastTitle{
     font-family: 'DM Sans';
     font-weight: 700;

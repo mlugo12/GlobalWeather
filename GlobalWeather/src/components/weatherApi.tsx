@@ -4,6 +4,8 @@ export async function getWeatherData(latitude: number, longitude: number) {
     const params = {
         latitude,
         longitude,
+        daily: ["temperature_2m_max", "temperature_2m_min", "weather_code"],
+        hourly: "temperature_2m",
         current: ["temperature_2m", "apparent_temperature", "wind_speed_10m", "precipitation", "relative_humidity_2m"],
         timezone: "America/New_York",
         wind_speed_unit: "mph",
@@ -20,6 +22,10 @@ export async function getWeatherData(latitude: number, longitude: number) {
 
     const current = response.current()!;
     const hourly = response.hourly()!;
+    const daily = response.daily()!;
+    const maxValues = daily.variables(0)!.valuesArray();
+    const minValues = daily.variables(1)!.valuesArray();
+    const hourlyInverval = hourly.variables(0)!.valuesArray();
     const utcOffsetSeconds = response.utcOffsetSeconds();
 
     const weatherData = {
@@ -31,7 +37,28 @@ export async function getWeatherData(latitude: number, longitude: number) {
             precipitation: Math.trunc(current.variables(3)!.value()),
             relative_humidity_2m: Math.trunc(current.variables(4)!.value()),
         },
-
+        hourly: {
+            time: Array.from(
+                { length: (Number(hourly.timeEnd()) - Number(hourly.time())) / hourly.interval() }, 
+                (_ , i) => new Date((Number(hourly.time()) + i * hourly.interval() + utcOffsetSeconds) * 1000)
+            ),
+            temperature_2m: hourlyInverval
+            ? Array.from(hourlyInverval, value => Math.trunc(value))
+            : null,
+        },
+        daily: {
+            time: Array.from(
+                { length: (Number(daily.timeEnd()) - Number(daily.time())) / daily.interval() }, 
+                (_ , i) => new Date((Number(daily.time()) + i * daily.interval() + utcOffsetSeconds) * 1000)
+            ),
+            temperature_2m_max: maxValues
+            ? Array.from(maxValues, value => Math.trunc(value))
+            : null,
+            temperature_2m_min: minValues
+            ? Array.from(minValues, value => Math.trunc(value))
+            : null,
+            weather_code: daily.variables(2)!.valuesArray(),
+        },
     };
 
     // The 'weatherData' object now contains a simple structure, with arrays of datetimes and weather information
@@ -43,7 +70,8 @@ export async function getWeatherData(latitude: number, longitude: number) {
         `\nCurrent precipitation: ${weatherData.current.precipitation}`,
         `\nCurrent relative_humidity_2m: ${weatherData.current.relative_humidity_2m}`,
     );
-
+    console.log("\nHourly data:\n", weatherData.hourly)
+    console.log("\nDaily data:\n", weatherData.daily)
 
     return weatherData;
 }
