@@ -25,6 +25,7 @@ export async function getWeatherData(latitude: number, longitude: number) {
     const daily = response.daily()!;
     const maxValues = daily.variables(0)!.valuesArray();
     const minValues = daily.variables(1)!.valuesArray();
+    const codeValues = daily.variables(2)!.valuesArray();
     const hourlyInverval = hourly.variables(0)!.valuesArray();
     const utcOffsetSeconds = response.utcOffsetSeconds();
 
@@ -57,7 +58,9 @@ export async function getWeatherData(latitude: number, longitude: number) {
             temperature_2m_min: minValues
             ? Array.from(minValues, value => Math.trunc(value))
             : null,
-            weather_code: daily.variables(2)!.valuesArray(),
+            weather_code: codeValues
+            ? Array.from(codeValues, value => Math.trunc(value))
+            : [],
         },
     };
 

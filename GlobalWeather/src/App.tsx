@@ -2,6 +2,14 @@ import { HeaderDropdown } from './components/dropdown';
 import { ForecastDropdown } from './components/forecastDropdown';
 import {getWeatherData} from './components/weatherApi';
 import { useEffect, useState } from 'react';
+import sunnyIcon from './assets/icon-sunny.webp';
+import partlyCloudyIcon from './assets/icon-partly-cloudy.webp';
+import overcastIcon from './assets/icon-overcast.webp';
+import fogIcon from './assets/icon-fog.webp';
+import drizzleIcon from './assets/icon-drizzle.webp';
+import rainIcon from './assets/icon-rain.webp';
+import snowIcon from './assets/icon-snow.webp';
+import stormIcon from './assets/icon-storm.webp';
 
 const options = [
   'Switch to Imperial',
@@ -49,6 +57,22 @@ const weatherCodes: { [key: number]: string } = {
 	97: "storm",
 	99: "storm"
 };
+
+const weatherIcons: { [key: string]: string } = {
+  sunny: sunnyIcon,
+  "partly-cloudy": partlyCloudyIcon,
+  overcast: overcastIcon,
+  fog: fogIcon,
+  drizzle: drizzleIcon,
+  rain: rainIcon,
+  snow: snowIcon,
+  storm: stormIcon,
+};
+
+function getWeatherIcon(code: number | null | undefined) {
+  const iconName = weatherCodes[code ?? 0] ?? "sunny";
+  return { iconName, iconUrl: weatherIcons[iconName] };
+}
 
 
 
@@ -174,7 +198,7 @@ function App() {
     <>
       <header>
         <a href="/">
-          <img src="/public/logo.svg" width="197" height="40" alt="Global Weather logo" />
+          <img src={`${import.meta.env.BASE_URL}logo.svg`} width="197" height="40" alt="Global Weather logo" />
         </a>
         
         <HeaderDropdown
@@ -237,7 +261,7 @@ function App() {
               </div>
             </div>
             <div className="currentWeatherTemperature">
-              <img src="/src/assets/icon-sunny.webp" alt="Sunny" className="currentWeatherIcon" />
+              <img src={getWeatherIcon(weatherData?.daily.weather_code?.[0]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[0]).iconName} className="currentWeatherIcon" />
               <span className="currentWeatherTemperatureValue">{weatherData?.current.temperature_2m ?? 'N/A'}°</span>
             </div>
           </div>
@@ -269,58 +293,58 @@ function App() {
             <div className="forecastContainer">
               <div className="forecastItem">
                 <p className="forecastDay">Mon</p>
-                <img className="forecastIcon" src={`/src/assets/icon-${weatherCodes[weatherData?.daily.weather_code[0] ?? 0] || 'sunny'}.webp`} alt={weatherCodes[weatherData?.daily.weather_code[0] ?? 0] || 'Sunny'} />
+                <img className="forecastIcon" src={getWeatherIcon(weatherData?.daily.weather_code?.[0]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[0]).iconName} />
                 <div className="forecastTemperatures">
-                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max[0]?? ""}°</p>
-                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min[0]?? ""}°</p>
+                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max?.[0]?? ""}°</p>
+                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min?.[0]?? ""}°</p>
                 </div>
               </div>
               <div className="forecastItem">
                 <p className="forecastDay">Tues</p>
-                <img className="forecastIcon" src={`/src/assets/icon-${weatherCodes[weatherData?.daily.weather_code[1] ?? 0] || 'sunny'}.webp`} alt={weatherCodes[weatherData?.daily.weather_code[1] ?? 0] || 'Sunny'} />
+                <img className="forecastIcon" src={getWeatherIcon(weatherData?.daily.weather_code?.[1]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[1]).iconName} />
                 <div className="forecastTemperatures">
-                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max[1]?? ""}°</p>
-                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min[1]?? ""}°</p>
+                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max?.[1]?? ""}°</p>
+                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min?.[1]?? ""}°</p>
                 </div>
               </div>
               <div className="forecastItem">
                 <p className="forecastDay">Wed</p>
-                <img className="forecastIcon" src={`/src/assets/icon-${weatherCodes[weatherData?.daily.weather_code[2] ?? 0] || 'sunny'}.webp`} alt={weatherCodes[weatherData?.daily.weather_code[2] ?? 0] || 'Sunny'} />
+                <img className="forecastIcon" src={getWeatherIcon(weatherData?.daily.weather_code?.[2]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[2]).iconName} />
                 <div className="forecastTemperatures">
-                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max[2]?? ""}°</p>
-                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min[2]?? ""}°</p>
+                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max?.[2]?? ""}°</p>
+                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min?.[2]?? ""}°</p>
                 </div>
               </div>
               <div className="forecastItem">
                 <p className="forecastDay">Thu</p>
-                <img className="forecastIcon" src={`/src/assets/icon-${weatherCodes[weatherData?.daily.weather_code[3] ?? 0] || 'sunny'}.webp`} alt={weatherCodes[weatherData?.daily.weather_code[3] ?? 0] || 'Sunny'} />
+                <img className="forecastIcon" src={getWeatherIcon(weatherData?.daily.weather_code?.[3]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[3]).iconName} />
                 <div className="forecastTemperatures">
-                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max[3]?? ""}°</p>
-                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min[3]?? ""}°</p>
+                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max?.[3]?? ""}°</p>
+                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min?.[3]?? ""}°</p>
                 </div>
               </div>
               <div className="forecastItem">
                 <p className="forecastDay">Fri</p>
-                <img className="forecastIcon" src={`/src/assets/icon-${weatherCodes[weatherData?.daily.weather_code[4] ?? 0] || 'sunny'}.webp`} alt={weatherCodes[weatherData?.daily.weather_code[4] ?? 0] || 'Sunny'} />
+                <img className="forecastIcon" src={getWeatherIcon(weatherData?.daily.weather_code?.[4]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[4]).iconName} />
                 <div className="forecastTemperatures">
-                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max[4]?? ""}°</p>
-                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min[4]?? ""}°</p>
+                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max?.[4]?? ""}°</p>
+                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min?.[4]?? ""}°</p>
                 </div>
               </div>
               <div className="forecastItem">
                 <p className="forecastDay">Sat</p>
-                <img className="forecastIcon" src={`/src/assets/icon-${weatherCodes[weatherData?.daily.weather_code[5] ?? 0] || 'sunny'}.webp`} alt={weatherCodes[weatherData?.daily.weather_code[5] ?? 0] || 'Sunny'} />
+                <img className="forecastIcon" src={getWeatherIcon(weatherData?.daily.weather_code?.[5]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[5]).iconName} />
                 <div className="forecastTemperatures">
-                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max[5]?? ""}°</p>
-                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min[5]?? ""}°</p>
+                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max?.[5]?? ""}°</p>
+                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min?.[5]?? ""}°</p>
                 </div>
               </div>
               <div className="forecastItem">
                 <p className="forecastDay">Sun</p>
-                <img className="forecastIcon" src={`/src/assets/icon-${weatherCodes[weatherData?.daily.weather_code[6] ?? 0] || 'sunny'}.webp`} alt={weatherCodes[weatherData?.daily.weather_code[6] ?? 0] || 'Sunny'} />
+                <img className="forecastIcon" src={getWeatherIcon(weatherData?.daily.weather_code?.[6]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[6]).iconName} />
                 <div className="forecastTemperatures">
-                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max[6]?? ""}°</p>
-                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min[6]?? ""}°</p>
+                  <p className="forecastTemperatureHigh">{weatherData?.daily.temperature_2m_max?.[6]?? ""}°</p>
+                  <p className="forecastTemperatureLow">{weatherData?.daily.temperature_2m_min?.[6]?? ""}°</p>
                 </div>
               </div>
             </div>
@@ -340,7 +364,7 @@ function App() {
 
           {filteredHourlyItems.map(({ time, temperature }) => (
             <div className="hourlyForecastItem" key={time.toISOString()}>
-              <img className="hourlyForecastIcon" src="/src/assets/icon-sunny.webp" alt="Sunny" />
+              <img className="hourlyForecastIcon" src={sunnyIcon} alt="Sunny" />
               <p className="hourlyForecastTime">
                 {time.toLocaleTimeString('en-US', { hour: 'numeric', timeZone: 'America/New_York' })}
               </p>
