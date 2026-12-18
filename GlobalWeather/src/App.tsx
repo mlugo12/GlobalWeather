@@ -136,13 +136,14 @@ function App() {
 
   const hourlyItems = hourly?.temperature_2m?.flatMap((temperature, index) => {
   const time = hourly.time[index];
-  return time ? [{ time, temperature }] : [];
+  return time ? [{ time, temperature, weatherCode: hourly.weather_code[index] }] : [];
   }) ?? [];
 
 
   const filteredHourlyItems = hourlyItems.filter(
     ({ time }) => weekdayFormatter.format(time) === selectedDay
   );
+  const currentWeatherIcon = getWeatherIcon(weatherData?.current.weather_code);
 
   useEffect(() => {
   if (!selectedLocation) return;
@@ -261,7 +262,7 @@ function App() {
               </div>
             </div>
             <div className="currentWeatherTemperature">
-              <img src={getWeatherIcon(weatherData?.daily.weather_code?.[0]).iconUrl} alt={getWeatherIcon(weatherData?.daily.weather_code?.[0]).iconName} className="currentWeatherIcon" />
+              <img src={currentWeatherIcon.iconUrl} alt={currentWeatherIcon.iconName} className="currentWeatherIcon" />
               <span className="currentWeatherTemperatureValue">{weatherData?.current.temperature_2m ?? 'N/A'}°</span>
             </div>
           </div>
@@ -362,15 +363,18 @@ function App() {
             />
           </div>
 
-          {filteredHourlyItems.map(({ time, temperature }) => (
+          {filteredHourlyItems.map(({ time, temperature, weatherCode }) => {
+            const icon = getWeatherIcon(weatherCode);
+            return (
             <div className="hourlyForecastItem" key={time.toISOString()}>
-              <img className="hourlyForecastIcon" src={sunnyIcon} alt="Sunny" />
+              <img className="hourlyForecastIcon" src={icon.iconUrl} alt={icon.iconName} />
               <p className="hourlyForecastTime">
                 {time.toLocaleTimeString('en-US', { hour: 'numeric', timeZone: 'America/New_York' })}
               </p>
               <p className="hourlyForecastTemperature">{temperature}°</p>
             </div>
-          ))}
+            );
+          })}
           
         </div>
       </main>

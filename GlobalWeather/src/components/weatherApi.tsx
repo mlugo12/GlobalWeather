@@ -5,8 +5,8 @@ export async function getWeatherData(latitude: number, longitude: number) {
         latitude,
         longitude,
         daily: ["temperature_2m_max", "temperature_2m_min", "weather_code"],
-        hourly: "temperature_2m",
-        current: ["temperature_2m", "apparent_temperature", "wind_speed_10m", "precipitation", "relative_humidity_2m"],
+        hourly: ["temperature_2m", "weather_code"],
+        current: ["temperature_2m", "apparent_temperature", "wind_speed_10m", "precipitation", "relative_humidity_2m", "weather_code"],
         timezone: "America/New_York",
         wind_speed_unit: "mph",
         temperature_unit: "fahrenheit",
@@ -27,6 +27,7 @@ export async function getWeatherData(latitude: number, longitude: number) {
     const minValues = daily.variables(1)!.valuesArray();
     const codeValues = daily.variables(2)!.valuesArray();
     const hourlyInverval = hourly.variables(0)!.valuesArray();
+    const hourlyWeatherCodes = hourly.variables(1)!.valuesArray();
     const utcOffsetSeconds = response.utcOffsetSeconds();
 
     const weatherData = {
@@ -37,6 +38,7 @@ export async function getWeatherData(latitude: number, longitude: number) {
             wind_speed_10m: Math.trunc(current.variables(2)!.value()),
             precipitation: Math.trunc(current.variables(3)!.value()),
             relative_humidity_2m: Math.trunc(current.variables(4)!.value()),
+            weather_code: Math.trunc(current.variables(5)!.value()),
         },
         hourly: {
             time: Array.from(
@@ -46,6 +48,9 @@ export async function getWeatherData(latitude: number, longitude: number) {
             temperature_2m: hourlyInverval
             ? Array.from(hourlyInverval, value => Math.trunc(value))
             : null,
+            weather_code: hourlyWeatherCodes
+            ? Array.from(hourlyWeatherCodes, value => Math.trunc(value))
+            : [],
         },
         daily: {
             time: Array.from(
