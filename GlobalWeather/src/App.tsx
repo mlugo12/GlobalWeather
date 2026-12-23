@@ -12,8 +12,7 @@ import snowIcon from './assets/icon-snow.webp';
 import stormIcon from './assets/icon-storm.webp';
 
 const options = [
-  'Switch to Imperial',
-  'Switch to Metric'
+  'Switch to Imperial (WIP)',
 ];
 
 const daysOfWeek = [

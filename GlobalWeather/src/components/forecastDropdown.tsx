@@ -42,7 +42,7 @@ export function ForecastDropdown({ label, options, onSelect }: DropdownProps) {
           <ul className="hourlyForcastDropdownMenu">
             {options.map((option) => (
               <li key={option}> 
-                <button type="button" className="dropdown-option" onClick={() => handleOptionClick(option)}>
+                <button type="button" className="hourlyForcastDropdownOption" onClick={() => handleOptionClick(option)}>
                   {option}
                 </button>
               </li>
